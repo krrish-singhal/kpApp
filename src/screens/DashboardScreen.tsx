@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
 import { useAppStore } from "@store/index";
 import { SearchBar } from "@components/inputs/SearchBar";
 import { FilterChip } from "@components/buttons/FilterChip";
@@ -10,6 +11,7 @@ import { CompassWidget } from "@components/dashboard/CompassWidget";
 import { SECTORS } from "@constants/config";
 
 export const DashboardScreen: React.FC = () => {
+  const navigation = useNavigation<any>();
   const {
     projects,
     filteredProjects,
@@ -18,6 +20,7 @@ export const DashboardScreen: React.FC = () => {
     userZone,
     setSearchQuery,
     setSelectedSector,
+    setSelectedState,
     setUserZone,
     initializeProjects,
   } = useAppStore();
@@ -47,10 +50,25 @@ export const DashboardScreen: React.FC = () => {
 
   const handleSectorFilter = (sector: string | null) => {
     setSelectedSector(sector);
+    setSelectedState(null);
     const filtered = sector
       ? projects.filter((p) => p.sector === sector)
       : projects;
     useAppStore.setState({ filteredProjects: filtered });
+  };
+
+  const handleCompassStateSelect = (state: string, zone: string) => {
+    setUserZone(zone);
+    setSelectedSector(null);
+    setSelectedState(state);
+    const filtered = projects.filter((p) => p.state === state);
+    useAppStore.setState({ filteredProjects: filtered });
+    const parentNavigation = navigation.getParent();
+    const targetNavigation = parentNavigation ?? navigation;
+    targetNavigation.navigate("Projects", {
+      screen: "ProjectsMain",
+      params: { state },
+    });
   };
 
   const handleRefresh = async () => {
@@ -88,7 +106,11 @@ export const DashboardScreen: React.FC = () => {
               subtitle="Today in India"
             />
 
-            <CompassWidget userZone={userZone} onZoneSelect={setUserZone} />
+            <CompassWidget
+              userZone={userZone}
+              onZoneSelect={setUserZone}
+              onStateSelect={handleCompassStateSelect}
+            />
 
             <SearchBar
               value={searchQuery}

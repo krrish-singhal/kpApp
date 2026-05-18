@@ -5,6 +5,7 @@ import { COLORS, ZONES } from "@constants/config";
 interface CompassWidgetProps {
   userZone: string;
   onZoneSelect: (zone: string) => void;
+  onStateSelect?: (state: string, zone: string) => void;
 }
 
 const getProjectCount = (state: string, zone: string) => {
@@ -12,7 +13,11 @@ const getProjectCount = (state: string, zone: string) => {
   return (seed % 44) + 7;
 };
 
-export const CompassWidget: React.FC<CompassWidgetProps> = ({ userZone, onZoneSelect }) => {
+export const CompassWidget: React.FC<CompassWidgetProps> = ({
+  userZone,
+  onZoneSelect,
+  onStateSelect,
+}) => {
   const [expandedZone, setExpandedZone] = useState<string | null>(userZone);
   const pulse = useRef(new Animated.Value(1)).current;
 
@@ -142,7 +147,10 @@ export const CompassWidget: React.FC<CompassWidgetProps> = ({ userZone, onZoneSe
             {ZONES[expandedZone as keyof typeof ZONES].states.map((state) => (
               <TouchableOpacity
                 key={state}
-                onPress={() => onZoneSelect(expandedZone)}
+                onPress={() => {
+                  onZoneSelect(expandedZone);
+                  onStateSelect?.(state, expandedZone);
+                }}
                 className="min-h-11 flex-row items-center justify-between rounded-lg border border-border bg-white p-3"
               >
                 <Text className="text-sm font-bold text-text-primary">{state}</Text>

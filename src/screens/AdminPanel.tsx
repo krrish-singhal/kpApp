@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SectionHeader } from "@components/common/SectionHeader";
 import { Button } from "@components/buttons/Button";
@@ -37,7 +37,18 @@ export const AdminPanel: React.FC = () => {
 
             <View className="border border-border rounded-lg p-4 mb-4">
               <Text className="text-xs text-text-secondary mb-2">Password</Text>
-              <Text className="text-base text-text-primary">••••••••</Text>
+              <TextInput
+                value={adminPassword}
+                onChangeText={setAdminPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="Enter admin password"
+                placeholderTextColor={COLORS.text.secondary}
+                className="text-base font-semibold text-text-primary"
+                onSubmitEditing={handleAdminLogin}
+                returnKeyType="go"
+              />
             </View>
 
             <Button

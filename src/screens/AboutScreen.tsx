@@ -1,11 +1,39 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView } from "react-native";
+import React from "react";
+import { Alert, TouchableOpacity, View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SectionHeader } from "@components/common/SectionHeader";
-import { UserCircle, Award, Target } from "lucide-react-native";
+import {
+  Award,
+  ChevronRight,
+  Edit3,
+  LockKeyhole,
+  Target,
+  UserCircle,
+} from "lucide-react-native";
 import { COLORS } from "@constants/config";
 
 export const AboutScreen: React.FC = () => {
+  const accountActions = [
+    {
+      label: "View your account",
+      description: "Membership status, saved projects, and contact details",
+      icon: UserCircle,
+      onPress: () => Alert.alert("Account", "Your account profile will open here."),
+    },
+    {
+      label: "Edit account",
+      description: "Update name, phone, company, and preferences",
+      icon: Edit3,
+      onPress: () => Alert.alert("Edit account", "Account editing will open here."),
+    },
+    {
+      label: "Login",
+      description: "Sign in to sync your KP Global profile",
+      icon: LockKeyhole,
+      onPress: () => Alert.alert("Login", "Member login will open here."),
+    },
+  ];
+
   return (
     <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-light">
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-4 py-6">
@@ -23,7 +51,7 @@ export const AboutScreen: React.FC = () => {
 
         <View className="bg-white border border-border rounded-xl p-4 mb-6">
           <Text className="text-sm font-bold text-text-primary mb-2">
-            Founder's Message
+            Message from the CEO & Your Account
           </Text>
           <Text className="text-xs text-text-secondary leading-6">
             With over 15 years of experience in the technology and business
@@ -32,6 +60,49 @@ export const AboutScreen: React.FC = () => {
             Our mission is to empower businesses through transparent, verified,
             and actionable market intelligence.
           </Text>
+
+          <View className="mt-5 rounded-xl border border-border bg-light p-4">
+            <View className="mb-4 flex-row items-center gap-3">
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-primary">
+                <UserCircle size={26} color={COLORS.dark} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-base font-extrabold text-text-primary">
+                  Your KP Global Profile
+                </Text>
+                <Text className="mt-1 text-xs text-text-secondary">
+                  Login to view and manage your account details.
+                </Text>
+              </View>
+            </View>
+
+            <View className="gap-2">
+              {accountActions.map((action) => {
+                const Icon = action.icon;
+
+                return (
+                  <TouchableOpacity
+                    key={action.label}
+                    onPress={action.onPress}
+                    className="min-h-14 flex-row items-center rounded-lg border border-border bg-white p-3"
+                  >
+                    <View className="mr-3">
+                      <Icon size={18} color={COLORS.primary} />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-sm font-bold text-text-primary">
+                        {action.label}
+                      </Text>
+                      <Text className="mt-1 text-xs text-text-secondary">
+                        {action.description}
+                      </Text>
+                    </View>
+                    <ChevronRight size={18} color={COLORS.text.secondary} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
         </View>
 
         <SectionHeader title="Our Vision" className="mb-4" />

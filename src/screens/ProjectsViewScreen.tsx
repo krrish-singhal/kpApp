@@ -9,7 +9,7 @@ import { groupProjectsByZone, groupProjectsBySector, groupProjectsByState } from
 
 export const ProjectsViewScreen: React.FC = () => {
   const [viewMode, setViewMode] = useState<"zone" | "sector" | "state" | "alphabetical">("zone");
-  const { projects } = useAppStore();
+  const { projects, selectedState, setSelectedState } = useAppStore();
 
   const zoneGrouped = groupProjectsByZone(projects);
   const sectorGrouped = groupProjectsBySector(projects);
@@ -45,6 +45,41 @@ export const ProjectsViewScreen: React.FC = () => {
       ))}
     </View>
   );
+
+  const renderSelectedStateProjects = () => {
+    if (!selectedState) return null;
+
+    const items = projects.filter((project) => project.state === selectedState);
+
+    return (
+      <View className="mb-6">
+        <View className="mx-4 mb-4 rounded-xl border border-primary bg-white p-4">
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1">
+              <Text className="text-lg font-extrabold text-text-primary">
+                {selectedState} Projects
+              </Text>
+              <Text className="mt-1 text-sm text-text-secondary">
+                Opened from Project Compass • {items.length} projects
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setSelectedState(null)}
+              className="rounded-full bg-light px-3 py-2"
+            >
+              <Text className="text-xs font-bold text-primary">Clear</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View className="px-4 gap-3">
+          {items.map((project) => (
+            <ProjectCard key={project.id} project={project} onPress={() => {}} />
+          ))}
+        </View>
+      </View>
+    );
+  };
 
   const renderZoneView = () => (
     <View>
@@ -115,24 +150,32 @@ export const ProjectsViewScreen: React.FC = () => {
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
         <View className="pt-4">
           <SectionHeader
-            title="View Projects"
-            subtitle="Browse projects in different ways"
+            title={selectedState ? "State Projects" : "View Projects"}
+            subtitle={
+              selectedState
+                ? `Showing projects from ${selectedState}`
+                : "Browse projects in different ways"
+            }
             className="px-4 mb-4"
           />
-          {renderViewModeSelector()}
+          {selectedState ? renderSelectedStateProjects() : (
+            <>
+              {renderViewModeSelector()}
 
-          {viewMode === "zone" && renderZoneView()}
-          {viewMode === "sector" && renderSectorView()}
-          {viewMode === "state" && renderStateView()}
-          {viewMode === "alphabetical" && (
-            <View className="px-4">
-              {[...projects]
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .slice(0, 12)
-                .map((project) => (
-                  <ProjectCard key={project.id} project={project} onPress={() => {}} />
-                ))}
-            </View>
+              {viewMode === "zone" && renderZoneView()}
+              {viewMode === "sector" && renderSectorView()}
+              {viewMode === "state" && renderStateView()}
+              {viewMode === "alphabetical" && (
+                <View className="px-4">
+                  {[...projects]
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .slice(0, 12)
+                    .map((project) => (
+                      <ProjectCard key={project.id} project={project} onPress={() => {}} />
+                    ))}
+                </View>
+              )}
+            </>
           )}
         </View>
 

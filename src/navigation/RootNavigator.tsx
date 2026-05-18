@@ -3,10 +3,11 @@ import { Platform, View } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Home, Layers, Image, Users, Settings } from "lucide-react-native";
+import { Home, Layers, Image, Users, UserCircle } from "lucide-react-native";
 import { COLORS } from "@constants/config";
 
 import SplashScreen from "@screens/SplashScreen";
+import { LoginScreen } from "@screens/LoginScreen";
 import DashboardScreen from "@screens/DashboardScreen";
 import ProjectsViewScreen from "@screens/ProjectsViewScreen";
 import GalleryScreen from "@screens/GalleryScreen";
@@ -61,7 +62,7 @@ const MembershipStack = () => (
   </Stack.Navigator>
 );
 
-const MoreStack = () => (
+const AccountStack = () => (
   <Stack.Navigator
     screenOptions={{
       headerShown: false,
@@ -132,11 +133,11 @@ const MainTabs = () => {
           }}
         />
         <Tab.Screen
-          name="More"
-          component={MoreStack}
+          name="Account"
+          component={AccountStack}
           options={{
-            tabBarLabel: "More",
-            tabBarIcon: ({ color }) => <Settings size={24} color={color} />,
+            tabBarLabel: "Account",
+            tabBarIcon: ({ color }) => <UserCircle size={24} color={color} />,
           }}
         />
       </Tab.Navigator>
@@ -148,6 +149,7 @@ const MainTabs = () => {
 
 export const RootNavigator = () => {
   const [showSplash, setShowSplash] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { initializeProjects } = useAppStore();
 
   useEffect(() => {
@@ -157,6 +159,12 @@ export const RootNavigator = () => {
   if (showSplash) {
     return (
       <SplashScreen onContinue={() => setShowSplash(false)} />
+    );
+  }
+
+  if (!isLoggedIn) {
+    return (
+      <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
     );
   }
 

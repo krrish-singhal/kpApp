@@ -7,8 +7,8 @@ import { COLORS } from "@constants/config";
 export const ClockTicker: React.FC = () => {
   const [time, setTime] = useState(new Date());
   const insets = useSafeAreaInsets();
-  const bottomInset = Platform.OS === "ios" ? insets.bottom : 0;
-  const bottomPadding = Platform.OS === "android" ? 28 : Math.max(bottomInset, 10);
+  const bottomPadding =
+    Platform.OS === "android" ? Math.max(insets.bottom, 48) : Math.max(insets.bottom, 10);
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -36,7 +36,7 @@ export const ClockTicker: React.FC = () => {
   return (
     <View
       className="flex-row items-center justify-between border-t border-border bg-dark px-4 pt-3"
-      style={{ paddingBottom: bottomPadding }}
+      style={{ paddingBottom: bottomPadding, minHeight: 76 + bottomPadding }}
     >
       <View className="flex-row items-center gap-2">
         <Clock size={16} color={COLORS.primary} />
